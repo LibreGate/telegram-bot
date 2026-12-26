@@ -78,7 +78,7 @@ async def test_shared_senders_use_configured_locale_and_keep_crash_file(monkeypa
     assert texts.t('STARTUP_NOTICE_041') in crash['caption']
     assert 'Redis &lt;raw&gt;&amp;' in crash['caption']
     assert crash['message_thread_id'] == 43
-    assert crash['reply_markup'].inline_keyboard[0][0].text == texts.t('STARTUP_NOTICE_083')
+    assert 'reply_markup' not in crash
     assert 'Error Message: Redis <raw>&' in crash['document'].data.decode()
     assert 'traceback unchanged' in crash['document'].data.decode()
     assert await module.send_shutdown_notification(

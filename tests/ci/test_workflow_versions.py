@@ -24,7 +24,7 @@ WORKFLOWS_DIR = Path(__file__).resolve().parents[2] / '.github' / 'workflows'
 USES_RE = re.compile(r'uses:\s*(?P<action>[\w.-]+/[\w./-]+)@(?P<version>[^\s#]+)')
 
 # Сторонние действия закрепляются на коммит: тег можно перевесить (так прошёл
-# инцидент tj-actions), а задания с DOCKER_PASSWORD и packages: write исполнили
+# инцидент tj-actions), а задания с packages: write исполнили
 # бы подменённый код. Рядом — комментарий с версией, по нему Dependabot обновляет SHA.
 SHA_PINNED = re.compile(r'^[0-9a-f]{40}$')
 USES_LINE_RE = re.compile(r'uses:\s*(?P<action>[\w.-]+/[\w./-]+)@(?P<version>[^\s#]+)(?:\s+#\s*(?P<comment>\S+))?')

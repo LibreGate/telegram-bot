@@ -8,10 +8,6 @@ updates:
       time: "09:00"
       timezone: "Europe/Moscow"
     open-pull-requests-limit: 10
-    reviewers:
-      - "Fr1ngg"
-    assignees:
-      - "Fr1ngg"
     commit-message:
       prefix: "deps"
       include: "scope"
@@ -36,10 +32,6 @@ updates:
       time: "10:00"
       timezone: "Europe/Moscow"
     open-pull-requests-limit: 5
-    reviewers:
-      - "Fr1ngg"
-    assignees:
-      - "Fr1ngg"
     commit-message:
       prefix: "ci"
       include: "scope"
@@ -59,10 +51,6 @@ updates:
       time: "09:00"
       timezone: "Europe/Moscow"
     open-pull-requests-limit: 3
-    reviewers:
-      - "Fr1ngg"
-    assignees:
-      - "Fr1ngg"
     commit-message:
       prefix: "docker"
       include: "scope"

@@ -57,10 +57,8 @@ RECENT_WINDOW: Final[timedelta] = timedelta(hours=24)
 NO_VALUE: Final[str] = '—'
 
 # URL-ы
-GITHUB_BOT_URL: Final[str] = 'https://github.com/BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot'
-GITHUB_CABINET_URL: Final[str] = 'https://github.com/BEDOLAGA-DEV/bedolaga-cabinet'
-COMMUNITY_URL: Final[str] = 'https://t.me/+wTdMtSWq8YdmZmVi'
-DEVELOPER_CONTACT_URL: Final[str] = 'https://t.me/fringg'
+GITHUB_BOT_URL: Final[str] = 'https://github.com/LibreGate/telegram-bot'
+GITHUB_CABINET_URL: Final[str] = 'https://github.com/LibreGate/cabinet'
 
 # Ключевые слова для определения типа ошибки
 PERMISSION_ERROR_KEYWORDS: Final[tuple[str, ...]] = ('permission denied', 'errno 13')
@@ -202,7 +200,7 @@ def render_startup_message(stats: _StartupStats, *, timestamp: str, texts: Texts
     """Классический вид (HTML): разделы деревом, внимание — отдельным блоком."""
     texts = texts or get_texts(settings.DEFAULT_LANGUAGE)
     lines = [
-        f'🚀 <b>Remnawave Bedolaga Bot</b> · <code>v{html.escape(stats.version)}</code>',
+        f'🚀 <b>LibreGate Connect</b> · <code>v{html.escape(stats.version)}</code>',
         texts.t('STARTUP_NOTICE_003'),
     ]
     for title, rows in _sections(stats, texts=texts):
@@ -244,7 +242,7 @@ def render_startup_rich(stats: _StartupStats, texts: Texts | None = None) -> str
     if logo_url:
         blocks.append(f'<img src="{html.escape(logo_url, quote=True)}"/>')
     blocks += [
-        f'<h5>🚀 Remnawave Bedolaga Bot · v{html.escape(stats.version)}</h5>',
+        f'<h5>🚀 LibreGate Connect · v{html.escape(stats.version)}</h5>',
         texts.t('STARTUP_NOTICE_007'),
     ]
     attention = _attention(stats, texts=texts)
@@ -424,7 +422,6 @@ class StartupNotificationService:
                         InlineKeyboardButton(text=texts.t('STARTUP_NOTICE_084'), url=GITHUB_BOT_URL),
                         InlineKeyboardButton(text=texts.t('STARTUP_NOTICE_085'), url=GITHUB_CABINET_URL),
                     ],
-                    [InlineKeyboardButton(text=texts.t('STARTUP_NOTICE_086'), url=COMMUNITY_URL)],
                 ]
             )
 
@@ -696,7 +693,7 @@ def render_shutdown_message(
         ('🔴', texts.t('STARTUP_NOTICE_058')) if reason.is_failure else ('🛑', texts.t('STARTUP_NOTICE_059'))
     )
     lines = [
-        f'{header_icon} <b>Remnawave Bedolaga Bot</b> · <code>v{html.escape(version)}</code>',
+        f'{header_icon} <b>LibreGate Connect</b> · <code>v{html.escape(version)}</code>',
         f'<i>{header_text}</i>',
         '',
     ]
@@ -770,10 +767,6 @@ async def send_shutdown_notification(
         'parse_mode': ParseMode.HTML,
         'disable_web_page_preview': True,
     }
-    if reason.is_failure:
-        message_kwargs['reply_markup'] = InlineKeyboardMarkup(
-            inline_keyboard=[[InlineKeyboardButton(text=texts.t('STARTUP_NOTICE_083'), url=DEVELOPER_CONTACT_URL)]]
-        )
     if topic_id:
         message_kwargs['message_thread_id'] = topic_id
 
@@ -848,24 +841,11 @@ async def send_crash_notification(bot: Bot, error: Exception, traceback_str: str
 
         message_text += f'\n<i>{timestamp}</i>'
 
-        # Кнопка для связи с разработчиком
-        keyboard = InlineKeyboardMarkup(
-            inline_keyboard=[
-                [
-                    InlineKeyboardButton(
-                        text=texts.t('STARTUP_NOTICE_083'),
-                        url=DEVELOPER_CONTACT_URL,
-                    ),
-                ],
-            ]
-        )
-
         message_kwargs: dict = {
             'chat_id': chat_id,
             'document': file,
             'caption': message_text,
             'parse_mode': ParseMode.HTML,
-            'reply_markup': keyboard,
         }
 
         if topic_id:

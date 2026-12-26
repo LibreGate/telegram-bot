@@ -7,7 +7,7 @@
 на котором работает прод.
 
 Каждая проверка ниже обязана падать, если из CRUD убрать ``.with_for_update()``
-или ``populate_existing=True``. Обе мутации прогонялись — см. docs/handoffs.
+или ``populate_existing=True``. Обе мутации прогонялись.
 """
 
 from __future__ import annotations

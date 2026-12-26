@@ -14,14 +14,10 @@
 - `.github/`
 - `.gitignore` — файл
 - `.python-version` — файл
-- `.release-please-manifest.json` — файл
-- `CHANGELOG.md` — файл
-- `CONTRIBUTING.md` — файл
 - `Dockerfile` — файл
 - `LICENSE` — файл
 - `Makefile` — файл
 - `README.md` — файл
-- `SECURITY.md` — файл
 - `alembic.ini` — файл
 - `app/`
 - `assets/`
@@ -35,7 +31,6 @@
   Функции: `main`
 - `migrations/`
 - `pyproject.toml` — файл
-- `release-please-config.json` — файл
 - `scripts/`
 - `tests/`
 - `uv.lock` — файл
@@ -43,27 +38,11 @@
 
 ## .github
 
-- `.github/ISSUE_TEMPLATE/`
-- `.github/assets/`
 - `.github/codeql/`
 - `.github/dependabot.yml` — файл
 - `.github/pip-audit-allowlist.txt` — файл
 - `.github/trivyignore` — файл
 - `.github/workflows/`
-
-### .github/ISSUE_TEMPLATE
-
-- `.github/ISSUE_TEMPLATE/bug-bedolage.md` — файл
-- `.github/ISSUE_TEMPLATE/feat-bedolage.md` — файл
-
-### .github/assets
-
-- `.github/assets/bot-preview.png` — файл
-- `.github/assets/cabinet-admin.png` — файл
-- `.github/assets/cabinet-preview.png` — файл
-- `.github/assets/logo.png` — файл
-- `.github/assets/platega-logo.jpg` — файл
-- `.github/assets/wata-logo.jpg` — файл
 
 ### .github/codeql
 
@@ -72,13 +51,9 @@
 ### .github/workflows
 
 - `.github/workflows/codeql.yml` — файл
-- `.github/workflows/docker-hub.yml` — файл
 - `.github/workflows/docker-registry.yml` — файл
 - `.github/workflows/lint.yml` — файл
 - `.github/workflows/pg-upgrade.yml` — файл
-- `.github/workflows/release-please.yml` — файл
-- `.github/workflows/release-pr-guard.yml` — файл
-- `.github/workflows/release.yml` — файл
 - `.github/workflows/security-audit.yml` — файл
 - `.github/workflows/tests.yml` — файл
 
@@ -3038,8 +3013,7 @@
 
 ## assets
 
-- `assets/bedolaga_app3.svg` — файл
-- `assets/logo2.svg` — файл
+- `assets/libregate-logo.png` — файл
 
 ## docker
 
@@ -3063,7 +3037,6 @@
 - `docs/cispay.md` — файл
 - `docs/contests-api.md` — файл
 - `docs/grace-access.md` — файл
-- `docs/handoffs/`
 - `docs/hwid-limit-reconciliation.md` — файл
 - `docs/menu_stats_api_usage.md` — файл
 - `docs/miniapp-setup.md` — файл
@@ -3086,11 +3059,6 @@
 - `docs/web-admin-integration.md` — файл
 - `docs/websocket-and-webhooks.md` — файл
 - `docs/yookassa-saved-methods.md` — файл
-
-### docs/handoffs
-
-- `docs/handoffs/handoff-2026-08-31-1659.md` — файл
-- `docs/handoffs/handoff-2026-08-31-1944.md` — файл
 
 ## e2e
 
@@ -3654,7 +3622,6 @@
 - `scripts/backfill_remnawave_ids.py` — Python-модуль
   Классы: нет
   Функции: `main`
-- `scripts/check_release_pr_override.mjs` — файл
 - `scripts/check_release_versions.py` — Python-модуль
   Классы: нет
   Функции: `check_versions`, `main`
@@ -3795,9 +3762,6 @@
 - `tests/test_purchase_keeps_bought_traffic.py` — Python-модуль
   Классы: `FrozenDateTime` (1 методов), `PurchasePersisted`
   Функции: `test_classic_purchase_keeps_active_packages_and_honours_reset_setting`
-- `tests/test_readme_payment_providers.py` — Python-модуль
-  Классы: нет
-  Функции: `test_table_has_no_rows_for_unknown_providers` — Каждая строка таблицы указывает на существующий шлюз.
 - `tests/test_redis_client_contract.py` — Python-модуль
   Классы: нет
   Функции: `redis_client_module`, `test_every_injected_kwarg_is_accepted_by_async_connection` — Каждый добавленный аргумент обязан приниматься асинхронным соединением., `test_connection_is_actually_creatable` — Соединение создаётся (не подключается) — ровно там падал TypeError., `test_connect_is_retried` — У подключения есть повторы: разовая заминка на старте не должна быть ошибкой., `test_transient_connect_failure_is_retried` — Первая попытка упала по таймауту — вторая доводит подключение до конца., `test_pool_is_blocking_and_sized_from_settings`, `test_busy_pool_waits_for_a_free_connection_instead_of_failing`
@@ -4487,7 +4451,7 @@
   Функции: `test_repository_versions_match`, `test_release_metadata_mismatch_is_rejected`
 - `tests/ci/test_security_gates.py` — Python-модуль
   Классы: нет
-  Функции: `test_pip_audit_blocks_and_reads_the_allowlist`, `test_allowlist_entries_are_ids_with_a_reason` — Каждая запись — идентификатор и причина в комментарии на той же строке., `test_trivy_gate_runs_before_the_image_is_pushed`, `test_docker_hub_publishes_only_after_the_same_gate`
+  Функции: `test_pip_audit_blocks_and_reads_the_allowlist`, `test_allowlist_entries_are_ids_with_a_reason` — Каждая запись — идентификатор и причина в комментарии на той же строке., `test_trivy_gate_runs_before_the_image_is_pushed`
 - `tests/ci/test_workflow_versions.py` — Python-модуль
   Классы: нет
   Функции: `test_every_action_is_pinned_to_a_single_version` — Одно действие — одна версия во всём репозитории., `test_all_actions_are_pinned` — Плавающих ссылок вроде @main или @master быть не должно., `test_actions_are_pinned_to_commit_sha_with_version_comment` — Каждое действие — полный SHA коммита и комментарий вида ``# v7.0.1``., `test_same_sha_carries_the_same_version_comment` — Комментарий — единственное, что читает человек; он не должен врать., `test_every_workflow_limits_the_token` — Без блока permissions GITHUB_TOKEN получает права по умолчанию репозитория., `test_python_version_is_the_same_everywhere` — Тесты, линтер и аудит обязаны идти на одной версии Python., `test_python_version_matches_pyproject` — CI не должен проверять код на версии, которую проект не поддерживает., `test_postgres_image_matches_production_compose` — Тестовая база должна быть той же версии, что и боевая.

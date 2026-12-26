@@ -78,15 +78,3 @@ def test_trivy_gate_runs_before_the_image_is_pushed(workflow: str, job: str, pus
 
     push_index = next(index for index, step in enumerate(steps) if step.get('id') == push_step)
     assert gate_index < push_index, 'образ публикуется до проверки Trivy'
-
-
-def test_docker_hub_publishes_only_after_the_same_gate() -> None:
-    steps = _steps('docker-hub.yml', 'build')
-    gates = [
-        index
-        for index, step in _step_using(steps, 'aquasecurity/trivy-action@')
-        if str(step['with'].get('exit-code')) == '1'
-    ]
-    push_index = next(index for index, step in enumerate(steps) if step.get('name') == 'Build and push Docker image')
-
-    assert gates and gates[0] < push_index, 'Docker Hub получает образ без проверки Trivy'

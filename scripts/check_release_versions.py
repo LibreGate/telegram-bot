@@ -1,6 +1,5 @@
 """Check that the application version is consistent across release files."""
 
-import json
 import re
 import sys
 import tomllib
@@ -13,11 +12,9 @@ def check_versions(root: Path) -> list[str]:
     packages = tomllib.loads((root / 'uv.lock').read_text())['package']
     locked_versions = [package['version'] for package in packages if package['name'] == project['name']]
     docker_versions = re.findall(r'^ARG VERSION="v([^\"]+)"', (root / 'Dockerfile').read_text(), re.MULTILINE)
-    manifest_version = json.loads((root / '.release-please-manifest.json').read_text()).get('.')
     versions = {
         'uv.lock': locked_versions,
         'Dockerfile': docker_versions,
-        '.release-please-manifest.json': [manifest_version],
     }
     return [
         f'{name}: expected exactly one application version {expected}, found {actual}'
@@ -32,7 +29,7 @@ def main() -> int:
     if errors:
         print('\n'.join(errors), file=sys.stderr)
         return 1
-    print('Release versions match pyproject.toml, uv.lock, Dockerfile and manifest')
+    print('Release versions match pyproject.toml, uv.lock and Dockerfile')
     return 0
 
 
