@@ -1,8 +1,6 @@
 name: Build and Publish Docker Image
 
 on:
-  # Release Please tags use GITHUB_TOKEN and do not trigger push workflows.
-  # Dispatch explicitly on the published tag to build its immutable revision.
   workflow_dispatch:
   push:
     branches:
@@ -53,8 +51,8 @@ jobs:
           echo "short_sha=$SHORT_SHA" >> $GITHUB_OUTPUT
           echo "build_date=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> $GITHUB_OUTPUT
 
-          # Read base version from release-please manifest (single source of truth)
-          BASE_VERSION=$(jq -r '."."' .release-please-manifest.json)
+          # Read base version from pyproject.toml (single source of truth)
+          BASE_VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
 
           if [[ $GITHUB_REF == refs/tags/* ]]; then
             VERSION=${GITHUB_REF#refs/tags/}
@@ -91,13 +89,13 @@ jobs:
           platforms: linux/amd64
           load: true
           push: false
-          tags: bedolaga-scan:${{ github.sha }}
+          tags: libregate-scan:${{ github.sha }}
           cache-from: type=gha
 
       - name: Scan image with Trivy (blocking)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: bedolaga-scan:${{ github.sha }}
+          image-ref: libregate-scan:${{ github.sha }}
           format: table
           severity: HIGH,CRITICAL
           ignore-unfixed: true
@@ -137,7 +135,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       # OCI-референсы требуют lowercase, а github.repository сохраняет регистр
-      # (BEDOLAGA-DEV/…) — Trivy падал бы на 'repository name must be lowercase'.
+      # (LibreGate/…) — Trivy падал бы на 'repository name must be lowercase'.
       # metadata-action лоуэркейсит теги сам, но digest-референс собираем вручную.
       - name: Lowercase image name for Trivy
         if: steps.version.outputs.should_push == 'true'
@@ -145,8 +143,7 @@ jobs:
         run: echo "name=${IMAGE_NAME,,}" >> "$GITHUB_OUTPUT"
 
       # Trivy сканирует запушенный образ по digest и выгружает SARIF в
-      # Security → Code scanning (персистентные находки, в т.ч. на push в main,
-      # где Docker Scout не запускается). Отчёт полный и не блокирует: блокирует
+      # Security → Code scanning (персистентные находки). Отчёт полный и не блокирует: блокирует
       # проверка до публикации выше.
       - name: Scan image with Trivy
         if: steps.version.outputs.should_push == 'true'
@@ -164,19 +161,6 @@ jobs:
         with:
           sarif_file: trivy-results.sarif
           category: trivy
-
-      - name: Generate security report
-        uses: docker/scout-action@4bbf17a9da65a7b5497361bb407e88cc9548f69c # v1.28.0
-        if: github.event_name == 'pull_request'
-        with:
-          command: quickview,compare
-          image: ${{ steps.meta.outputs.tags }}
-          to: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-          ignore-unchanged: true
-          only-severities: critical,high
-          write-comment: true
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-        continue-on-error: true
 
       - name: Build Summary
         if: steps.version.outputs.should_push == 'true'

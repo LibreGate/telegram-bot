@@ -21,7 +21,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM python:3.14-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
 
-ARG VERSION="v5.4.0" # x-release-please-version
+ARG VERSION="v5.4.0"
 ARG BUILD_DATE
 ARG VCS_REF
 
@@ -59,14 +59,14 @@ ENV PYTHONPATH=/app \
 
 EXPOSE 8080
 
-LABEL org.opencontainers.image.title="Bedolaga RemnaWave Bot" \
+LABEL org.opencontainers.image.title="LibreGate Connect" \
       org.opencontainers.image.description="Telegram bot for RemnaWave VPN service" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.created="${BUILD_DATE}" \
       org.opencontainers.image.revision="${VCS_REF}" \
-      org.opencontainers.image.source="https://github.com/fr1ngg/remnawave-bedolaga-telegram-bot" \
-      org.opencontainers.image.url="https://github.com/fr1ngg/remnawave-bedolaga-telegram-bot" \
-      org.opencontainers.image.vendor="fr1ngg"
+      org.opencontainers.image.source="https://github.com/LibreGate/telegram-bot" \
+      org.opencontainers.image.url="https://github.com/LibreGate/telegram-bot" \
+      org.opencontainers.image.vendor="LibreGate"
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen('http://localhost:' + os.environ.get('WEB_API_PORT', '8080') + '/health')" || exit 1
