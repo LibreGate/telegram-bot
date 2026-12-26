@@ -38,24 +38,14 @@
 
 ## .github
 
-- `.github/codeql/`
 - `.github/dependabot.yml` — файл
-- `.github/pip-audit-allowlist.txt` — файл
 - `.github/trivyignore` — файл
 - `.github/workflows/`
 
-### .github/codeql
-
-- `.github/codeql/codeql-config.yml` — файл
-
 ### .github/workflows
 
-- `.github/workflows/codeql.yml` — файл
 - `.github/workflows/docker-registry.yml` — файл
 - `.github/workflows/lint.yml` — файл
-- `.github/workflows/pg-upgrade.yml` — файл
-- `.github/workflows/security-audit.yml` — файл
-- `.github/workflows/tests.yml` — файл
 
 ## app
 
@@ -4451,7 +4441,7 @@
   Функции: `test_repository_versions_match`, `test_release_metadata_mismatch_is_rejected`
 - `tests/ci/test_security_gates.py` — Python-модуль
   Классы: нет
-  Функции: `test_pip_audit_blocks_and_reads_the_allowlist`, `test_allowlist_entries_are_ids_with_a_reason` — Каждая запись — идентификатор и причина в комментарии на той же строке., `test_trivy_gate_runs_before_the_image_is_pushed`
+  Функции: `test_allowlist_entries_are_ids_with_a_reason` — Каждая запись — идентификатор и причина в комментарии на той же строке., `test_trivy_gate_runs_before_the_image_is_pushed`
 - `tests/ci/test_workflow_versions.py` — Python-модуль
   Классы: нет
   Функции: `test_every_action_is_pinned_to_a_single_version` — Одно действие — одна версия во всём репозитории., `test_all_actions_are_pinned` — Плавающих ссылок вроде @main или @master быть не должно., `test_actions_are_pinned_to_commit_sha_with_version_comment` — Каждое действие — полный SHA коммита и комментарий вида ``# v7.0.1``., `test_same_sha_carries_the_same_version_comment` — Комментарий — единственное, что читает человек; он не должен врать., `test_every_workflow_limits_the_token` — Без блока permissions GITHUB_TOKEN получает права по умолчанию репозитория., `test_python_version_is_the_same_everywhere` — Тесты, линтер и аудит обязаны идти на одной версии Python., `test_python_version_matches_pyproject` — CI не должен проверять код на версии, которую проект не поддерживает., `test_postgres_image_matches_production_compose` — Тестовая база должна быть той же версии, что и боевая.
@@ -4968,7 +4958,7 @@
   Функции: `test_sqlite_uses_nullpool_without_kwargs` — Для SQLite пул не применяется — kwargs пустые (NullPool без пулинга)., `test_postgres_pool_kwargs_read_from_settings` — Настраиваемые знобы берутся из settings, безопасные дефолты — фиксированы., `test_pool_defaults_preserve_legacy_values` — Дефолты совпадают с прежними захардкоженными значениями (без регрессии)., `test_pool_size_clamped_to_at_least_one` — pool_size=0 у QueuePool означает «без лимита» — клампим к >= 1., `test_max_overflow_clamped_to_nonnegative`, `test_pool_timeout_clamped_to_at_least_one`, `test_invalid_values_fall_back_to_defaults` — Мусор в env не должен ронять старт — откатываемся к дефолтам., `test_custom_env_values_are_applied` — Числа из env (как строки) корректно парсятся., `test_live_engine_is_wired_with_pool_kwargs` — Боевой engine реально получает kwargs из хелпера — это и есть фикс #3000., `test_custom_pool_values_reach_a_real_engine` — End-to-end: настроенные значения долетают через create_async_engine в пул.
 - `tests/database/test_postgres_fixture_guard.py` — Python-модуль
   Классы: нет
-  Функции: `test_missing_url_skips_by_default` — Окружение без PostgreSQL не должно ронять прогон., `test_missing_url_fails_when_postgres_is_required` — С поднятым флагом отсутствие базы — падение, а не пропуск., `test_requirement_flag_accepts_usual_spellings`, `test_requirement_flag_ignores_everything_else`, `test_blank_url_counts_as_absent` — Пустая переменная — это отсутствие базы, а не адрес из пробелов., `test_ci_workflow_runs_postgres_tests_for_real` — CI обязан поднимать базу и требовать, чтобы тесты на ней прошли.
+  Функции: `test_missing_url_skips_by_default` — Окружение без PostgreSQL не должно ронять прогон., `test_missing_url_fails_when_postgres_is_required` — С поднятым флагом отсутствие базы — падение, а не пропуск., `test_requirement_flag_accepts_usual_spellings`, `test_requirement_flag_ignores_everything_else`, `test_blank_url_counts_as_absent` — Пустая переменная — это отсутствие базы, а не адрес из пробелов.
 - `tests/database/test_promo_group_assignment_lock_release_postgres.py` — Python-модуль
   Классы: нет
   Функции: `test_notification_insert_after_promo_check_does_not_wait_for_webhook_close`, `test_deferred_transaction_does_not_commit_payment_or_run_promo_check`
