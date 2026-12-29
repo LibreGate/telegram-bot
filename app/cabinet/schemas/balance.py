@@ -14,6 +14,18 @@ class BalanceResponse(BaseModel):
     balance_rubles: float
 
 
+class SubscriptionBalanceRequest(BaseModel):
+    """Identifier of a subscription: the last part of its link."""
+
+    short_uuid: str = Field(min_length=6, max_length=64, pattern=r'^[A-Za-z0-9_-]+$')
+
+
+class SubscriptionBalanceResponse(BaseModel):
+    """Balance of the subscription owner. Nothing that identifies the owner belongs here."""
+
+    balance_kopeks: int
+
+
 class TransactionResponse(BaseModel):
     """Transaction history item."""
 

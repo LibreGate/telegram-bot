@@ -6,7 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from uuid import NAMESPACE_URL, uuid5
 
 import structlog
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,7 +17,7 @@ from app.database.crud.saved_payment_method import (
     get_active_payment_methods_by_user,
 )
 from app.database.crud.user import get_user_by_id
-from app.database.models import PaymentMethod, Transaction, User
+from app.database.models import PaymentMethod, Subscription, Transaction, User, UserStatus
 from app.localization.texts import get_texts
 from app.services.payment_method_config_service import get_enabled_methods_for_user
 from app.services.payment_service import PaymentService
@@ -29,9 +29,11 @@ from app.services.payment_verification_service import (
     method_display_name,
     run_manual_check,
 )
+from app.utils.cache import RateLimitCache
 from app.utils.currency_converter import currency_converter
 
 from ..dependencies import get_cabinet_db, get_current_cabinet_user
+from ..ip_utils import get_client_ip
 from ..schemas.balance import (
     BalanceResponse,
     ManualCheckResponse,
@@ -43,6 +45,8 @@ from ..schemas.balance import (
     SavedCardTopUpRequest,
     StarsInvoiceRequest,
     StarsInvoiceResponse,
+    SubscriptionBalanceRequest,
+    SubscriptionBalanceResponse,
     TopUpRequest,
     TopUpResponse,
     TransactionListResponse,
@@ -71,6 +75,44 @@ async def get_balance(
         balance_kopeks=fresh_user.balance_kopeks,
         balance_rubles=fresh_user.balance_kopeks / 100,
     )
+
+
+@router.post('/by-subscription', response_model=SubscriptionBalanceResponse)
+async def get_balance_by_subscription(
+    request: SubscriptionBalanceRequest,
+    raw_request: Request,
+    db: AsyncSession = Depends(get_cabinet_db),
+):
+    """Balance of the account that owns a subscription, for apps that only know its link.
+
+    No sign-in: the link itself is the key, so only the amount is returned. The
+    identifier comes in the body to stay out of access logs.
+    """
+    if await RateLimitCache.is_ip_rate_limited(
+        get_client_ip(raw_request), 'balance_by_subscription', limit=30, window=60, fail_closed=True
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail='Too many requests',
+            headers={'Retry-After': '60'},
+        )
+
+    owners = (
+        await db.execute(
+            select(User.id, User.balance_kopeks)
+            .join(Subscription, Subscription.user_id == User.id)
+            .where(
+                Subscription.remnawave_short_uuid == request.short_uuid,
+                User.status == UserStatus.ACTIVE.value,
+            )
+            .distinct()
+            .limit(2)
+        )
+    ).all()
+    # The column is not unique: with two owners there is no telling whose link it is.
+    if len(owners) != 1:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Subscription not found')
+    return SubscriptionBalanceResponse(balance_kopeks=owners[0].balance_kopeks or 0)
 
 
 @router.get('/transactions', response_model=TransactionListResponse)
